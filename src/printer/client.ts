@@ -230,6 +230,14 @@ export class PrinterClient {
 
     await this.endPagePrint()
 
+    // Wait for printing to start (printer transitions away from idle/finished state)
+    for (let i = 0; i < 40; i++) {
+      await sleep(200)
+      const status = await this.getPrintStatus()
+      if (status.error) throw new Error('Printer reported a hardware error')
+      if (!status.finished) break
+    }
+
     // Poll until finished
     for (let i = 0; i < 120; i++) {
       await sleep(500)
