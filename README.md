@@ -1,10 +1,11 @@
 # NiimFree
 
-A minimal browser-based label printer UI for Niimbot thermal printers (B1, B1 Pro, N1).
+> [!CAUTION]
+> This project is vibe-coded (under supervision). It works, but the code was written quickly and contain rough edges. Use at your own risk. I personally use this for printing my own labels.
 
-**Live:** https://efog.tech/niimfree
+A minimal browser-based label printer UI for some Niimbot thermal printers (B1, B1 Pro, N1).
 
-> **Caution:** This project is vibe-coded (under supervision). It works, but the code was written quickly and contain rough edges. Use at your own risk. I personally use this for printing my own labels.
+**Deployed here:** https://efog.tech/niimfree
 
 ## Features
 
