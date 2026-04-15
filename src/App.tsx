@@ -60,6 +60,7 @@ export function App() {
 
   // --- refs ---
   const transportRef = useRef<WebBluetoothTransport | null>(null)
+  const stopPrintRef = useRef(false)
   /** Raw rendered canvas (no rotation/threshold). Source of truth for re-renders. */
   const rawCanvasRef = useRef<HTMLCanvasElement | null>(null)
   /** The visible preview canvas in the DOM. */
@@ -271,20 +272,26 @@ export function App() {
       return
     }
 
+    stopPrintRef.current = false
     setPrinting(true)
     addLog(`Starting print on ${config.name} — density ${density}, ${copies} copy(ies)…`)
 
     try {
       const client = new PrinterClient(transportRef.current)
       for (let copy = 1; copy <= copies; copy++) {
+        if (stopPrintRef.current) {
+          addLog(`Stopped after ${copy - 1} of ${copies} copy(ies).`)
+          break
+        }
         if (copies > 1) addLog(`Copy ${copy}/${copies}`)
         await client.printImage(printCanvas, model, density, addLog)
         if (copy < copies) await sleep(1000)
       }
-      addLog(`Done! Printed ${copies} copy(ies).`)
+      if (!stopPrintRef.current) addLog(`Done! Printed ${copies} copy(ies).`)
     } catch (e) {
       addLog(`Print error: ${(e as Error).message}`)
     } finally {
+      stopPrintRef.current = false
       setPrinting(false)
     }
   }
@@ -350,13 +357,18 @@ export function App() {
                 <button className="btn btn-sm btn-outline btn-error w-full" onClick={handleDisconnect}>
                   Disconnect
                 </button>
+              ) : connecting ? (
+                <div className="flex justify-center items-center gap-2 py-1 text-sm text-primary">
+                  <span className="loading loading-spinner loading-sm" />
+                  Connecting…
+                </div>
               ) : (
                 <button
-                  className={`btn btn-sm btn-primary w-full ${connecting ? 'loading' : ''}`}
+                  className="btn btn-sm btn-primary w-full"
                   onClick={handleConnect}
-                  disabled={connecting || !btSupported}
+                  disabled={!btSupported}
                 >
-                  {connecting ? 'Connecting…' : 'Connect to printer'}
+                  Connect to printer
                 </button>
               )}
               <label className="label cursor-pointer justify-start gap-2 pt-1 pb-0">
@@ -636,13 +648,30 @@ export function App() {
             </div>
 
             {/* Print button */}
-            <button
-              className={`btn btn-primary w-full ${printing ? 'loading' : ''}`}
-              onClick={handlePrint}
-              disabled={!connected || !previewReady || printing}
-            >
-              {printing ? 'Printing…' : '🖨  Print'}
-            </button>
+            <div className="flex gap-2">
+              {printing ? (
+                <div className="flex justify-center items-center gap-2 flex-1 py-1 text-sm text-primary">
+                  <span className="loading loading-spinner loading-sm" />
+                  Printing…
+                </div>
+              ) : (
+                <button
+                  className="btn btn-primary flex-1"
+                  onClick={handlePrint}
+                  disabled={!connected || !previewReady}
+                >
+                  🖨  Print
+                </button>
+              )}
+              {printing && copies > 1 && (
+                <button
+                  className="btn btn-error"
+                  onClick={() => { stopPrintRef.current = true }}
+                >
+                  Stop
+                </button>
+              )}
+            </div>
             {(!connected || !previewReady) && !printing && (
               <p className="text-xs text-base-content/40 text-center -mt-2">
                 {!connected && !previewReady
