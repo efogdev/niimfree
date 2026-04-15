@@ -51,10 +51,12 @@ export class WebBluetoothTransport {
 
   get connected(): boolean { return this.server?.connected ?? false }
 
-  async connect(onDisconnect?: () => void): Promise<string> {
-    this.device = await navigator.bluetooth.requestDevice({
-      filters: [{ services: [SERVICE_UUID] }],
-    })
+  async connect(acceptAll = false, onDisconnect?: () => void): Promise<string> {
+    this.device = await navigator.bluetooth.requestDevice(
+      acceptAll
+        ? { acceptAllDevices: true, optionalServices: [SERVICE_UUID] }
+        : { filters: [{ services: [SERVICE_UUID] }] }
+    )
 
     if (onDisconnect) {
       this.device.addEventListener('gattserverdisconnected', onDisconnect)

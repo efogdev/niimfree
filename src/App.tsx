@@ -18,6 +18,7 @@ export function App() {
   const [connected, setConnected] = useState(false)
   const [connecting, setConnecting] = useState(false)
   const [deviceName, setDeviceName] = useState('')
+  const [showAllDevices, setShowAllDevices] = useState(false)
 
   // --- file state ---
   const [fileType, setFileType] = useState<'html' | 'image' | null>(null)
@@ -183,7 +184,7 @@ export function App() {
     addLog('Opening Bluetooth device picker…')
     try {
       const transport = new WebBluetoothTransport()
-      const name = await transport.connect(() => {
+      const name = await transport.connect(showAllDevices, () => {
         setConnected(false)
         setDeviceName('')
         addLog('Printer disconnected.')
@@ -358,6 +359,16 @@ export function App() {
                   {connecting ? 'Connecting…' : 'Connect to printer'}
                 </button>
               )}
+              <label className="label cursor-pointer justify-start gap-2 pt-1 pb-0">
+                <input
+                  type="checkbox"
+                  className="checkbox checkbox-xs"
+                  checked={showAllDevices}
+                  onChange={e => setShowAllDevices(e.target.checked)}
+                  disabled={connected || connecting}
+                />
+                <span className="label-text text-xs text-base-content/60">Show all devices</span>
+              </label>
               {!btSupported && (
                 <p className="text-xs text-error mt-1">
                   Web Bluetooth requires Chrome/Edge served from localhost or HTTPS.
